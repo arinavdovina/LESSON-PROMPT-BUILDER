@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>freshteacher | PRO Промпт-конструктор</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+        :root {
+            --brand-red: #E63946;
+            --brand-red-hover: #D62828;
+            --brand-red-light: #FFEBEC;
+            --brand-white: #FFFFFF;
+            --bg-color: #F8F9FA;
+            --text-dark: #2B2D42;
+            --text-muted: #8D99AE;
+            --border-color: #E2E8F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 40px -10px rgba(0,0,0,0.15);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--brand-white);
+            border-bottom: 3px solid var(--brand-red);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+        .logo span { color: var(--brand-red); }
+
+        .header-tagline {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar-wrapper {
+            background: var(--border-color);
+            height: 4px;
+            width: 100%;
+            position: sticky;
+            top: 63px;
+            z-index: 99;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-red), #FF6B6B);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 32px 20px;
+            background: linear-gradient(135deg, var(--brand-white) 0%, var(--brand-red-light) 100%);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(230,57,70,0.1);
+        }
+        .hero h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+        .hero h1 span { color: var(--brand-red); }
+        .hero p {
+            font-size: 15px;
+            color: var(--text-muted);
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .step-number {
+            background-color: var(--brand-red);
+            color: var(--brand-white);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 15px;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: background 0.3s;
+        }
+        .step-number.done { background-color: var(--success); }
+        .step-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .type-card {
+            background: var(--brand-white);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .type-card:hover {
+            border-color: rgba(230,57,70,0.3);
+            background-color: var(--brand-red-light);
+            transform: translateY(-4px);
+        }
+        .type-card.active {
+            border-color: var(--brand-red);
+            background-color: var(--brand-red-light);
+            box-shadow: 0 0 0 4px rgba(230,57,70,0.12);
+            transform: translateY(-4px);
+        }
+        .type-card.active::before {
+            content: '✓';
+            position: absolute;
+            top: 10px; right: 14px;
+            color: var(--brand-red);
+            font-weight: 800;
+            font-size: 18px;
+        }
+        .type-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+        .type-name { font-weight: 700; font-size: 16px; color: var(--text-dark); display: block; }
+
+        #step-1-container, #step-2-container, #result-container {
+            display: none;
+            animation: fadeInUp 0.4s ease forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-card {
+            background: var(--brand-white);
+            padding: 36px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border-top: 5px solid var(--brand-red);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+        .form-group.full-width { grid-column: span 2; }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .field-hint { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 4px rgba(230,57,70,0.08);
+        }
+        input.error { border-color: var(--warning); }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        .generate-btn {
+            background: linear-gradient(135deg, var(--brand-red), #FF6B6B);
+            color: var(--brand-white);
+            border: none;
+            padding: 17px 28px;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 4px 15px rgba(230,57,70,0.35);
+        }
+
+        .result-card {
+            background: #1A1D2E;
+            padding: 28px;
+            border-radius: var(--radius-lg);
+        }
+        .prompt-output {
+            color: #CBD5E1;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            background: rgba(0,0,0,0.25);
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+        .meta-badge {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.55);
+            margin-right: 8px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .meta-badge span { color: white; font-weight: 700; }
+
+        footer { text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border-color); margin-top: auto; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#" class="logo">fresh<span>teacher</span></a>
+    <div class="header-tagline">Lesson Prompt Builder</div>
+</header>
+
+<div class="progress-bar-wrapper">
+    <div class="progress-bar-fill" id="progressBar"></div>
+</div>
+
+<div class="container">
+
+    <div class="hero">
+        <h1>PRO <span>Промпт-конструктор</span></h1>
+        <p>Создавайте детальные планы уроков за 30 секунд — заполните параметры, и ИИ сделает всё остальное.</p>
+    </div>
+
+    <div class="step-title">
+        <div class="step-number" id="stepLang">0</div>
+        Выберите язык урока
+        <span class="step-subtitle">— на каком языке проходит занятие</span>
+    </div>
+
+    <div class="type-selector" id="languageSelector">
+        <div class="type-card" onclick="selectLanguage('English', this)">
+            <span class="type-icon">🇬🇧</span>
+            <span class="type-name">English</span>
+        </div>
+        <div class="type-card" onclick="selectLanguage('German', this)">
+            <span class="type-icon">🇩🇪</span>
+            <span class="type-name">German</span>
+        </div>
+        <div class="type-card" onclick="selectLanguage('Spanish', this)">
+            <span class="type-icon">🇪🇸</span>
+            <span class="type-name">Spanish</span>
+        </div>
+        <div class="type-card" onclick="selectLanguage('French', this)">
+            <span class="type-icon">🇫🇷</span>
+            <span class="type-name">French</span>
+        </div>
+        <div class="type-card" onclick="showCustomLangInput(this)">
+            <span class="type-icon">🌍</span>
+            <span class="type-name" id="customLangName">Other</span>
+        </div>
+    </div>
+
+    <div id="customLangInputRow" style="display:none; margin-bottom: 30px;">
+        <input type="text" id="customLangField" placeholder="Введите название языка (напр: Итальянский)" 
+               onblur="applyCustomLang()" style="border-color: var(--brand-red);">
+    </div>
+
+    <div id="step-1-container">
+        <div class="step-title">
+            <div class="step-number" id="stepNum1">1</div>
+            Выберите тип урока
+            <span class="step-subtitle">— какой навык отрабатываем?</span>
+        </div>
+        <div class="type-selector">
+            <div class="type-card" onclick="selectType('writing', this)">
+                <span class="type-icon">✍️</span>
+                <span class="type-name">Writing</span>
+            </div>
+            <div class="type-card" onclick="selectType('speaking', this)">
+                <span class="type-icon">🗣️</span>
+                <span class="type-name">Speaking</span>
+            </div>
+            <div class="type-card" onclick="selectType('reading', this)">
+                <span class="type-icon">📖</span>
+                <span class="type-name">Reading</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="step-2-container">
+        <div class="step-title">
+            <div class="step-number" id="stepNum2">2</div>
+            Параметры урока
+            <span class="step-subtitle">— чем точнее, тем лучше результат</span>
+        </div>
+
+        <div class="form-card">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Уровень (CEFR)</label>
+                    <select id="level">
+                        <option value="A1 (Beginner)">A1 — Beginner</option>
+                        <option value="A2 (Pre-Intermediate)">A2 — Pre-Intermediate</option>
+                        <option value="B1 (Intermediate)" selected>B1 — Intermediate</option>
+                        <option value="B2 (Upper-Intermediate)">B2 — Upper-Intermediate</option>
+                        <option value="C1 (Advanced)">C1 — Advanced</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Продолжительность</label>
+                    <select id="duration">
+                        <option value="45 minutes">45 минут</option>
+                        <option value="60 minutes" selected>60 минут</option>
+                        <option value="90 minutes">90 минут</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Формат класса</label>
+                    <select id="classSize">
+                        <option value="1-on-1">1-на-1 (индивидуально)</option>
+                        <option value="small group" selected>Малая группа 2–5 чел.</option>
+                        <option value="standard class">Класс 6–15 чел.</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Целевой ИИ</label>
+                    <select id="aiTool">
+                        <option value="ChatGPT (GPT-4o)">ChatGPT (GPT-4o)</option>
+                        <option value="Claude (Anthropic)">Claude (Anthropic)</option>
+                        <option value="any advanced AI">Любой ИИ-ассистент</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Тема урока *</label>
+                    <input type="text" id="topic" placeholder="Напр: Job interviews, Climate change">
+                    <div id="topicError" style="color:var(--warning); font-size:12px; display:none; margin-top:5px;">⚠ Пожалуйста, укажите тему</div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Профиль аудитории</label>
+                    <textarea id="audience" placeholder="Напр: Взрослые IT-специалисты, учат язык для работы."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Целевая лексика</label>
+                    <input type="text" id="vocab" placeholder="e.g. to be laid off, work-life balance">
+                </div>
+
+                <div class="form-group">
+                    <label>Целевая грамматика</label>
+                    <input type="text" id="grammar" placeholder="e.g. Present Perfect, Conditionals">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="generate-btn" onclick="generatePrompt()">⚡ Создать PRO-промпт</button>
+                <button style="padding:10px; cursor:pointer; background:none; border:1px solid var(--border-color); border-radius:8px;" onclick="location.reload()">↺ Сброс</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-container">
+        <div class="step-title">
+            <div class="step-number" style="background:#2B2D42;">3</div>
+            Готовый промпт
+        </div>
+        <div class="result-card">
+            <div id="resultMeta" style="margin-bottom:15px;"></div>
+            <div class="prompt-output" id="finalPrompt"></div>
+            <button class="generate-btn" style="margin-top:20px; width:100%;" onclick="copyPrompt()">Копировать текст</button>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Разработано специально для преподавателей от <strong>freshteacher</strong> &copy; 2026
+</footer>
+
+<script>
+    let selectedLanguage = '';
+    let selectedLessonType = '';
+
+    function selectLanguage(lang, el) {
+        selectedLanguage = lang;
+        document.querySelectorAll('#languageSelector .type-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('stepLang').classList.add('done');
+        document.getElementById('stepLang').textContent = '✓';
+        document.getElementById('step-1-container').style.display = 'block';
+        document.getElementById('progressBar').style.width = '25%';
+        document.getElementById('customLangInputRow').style.display = 'none';
+        document.getElementById('step-1-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showCustomLangInput(el) {
+        document.getElementById('customLangInputRow').style.display = 'block';
+        document.getElementById('customLangField').focus();
+    }
+
+    function applyCustomLang() {
+        const val = document.getElementById('customLangField').value.trim();
+        if(val) {
+            document.getElementById('customLangName').textContent = val;
+            selectLanguage(val, document.querySelector('#languageSelector .type-card:last-child'));
+        }
+    }
+
+    function selectType(type, el) {
+        selectedLessonType = type;
+        document.querySelectorAll('#step-1-container .type-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('stepNum1').classList.add('done');
+        document.getElementById('stepNum1').textContent = '✓';
+        document.getElementById('step-2-container').style.display = 'block';
+        document.getElementById('progressBar').style.width = '50%';
+        document.getElementById('step-2-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generatePrompt() {
+        const topic = document.getElementById('topic').value.trim();
+        if (!topic) {
+            document.getElementById('topic').classList.add('error');
+            document.getElementById('topicError').style.display = 'block';
+            return;
+        }
+
+        const level = document.getElementById('level').value;
+        const duration = document.getElementById('duration').value;
+        const classSize = document.getElementById('classSize').value;
+        const aiTool = document.getElementById('aiTool').value;
+        const audience = document.getElementById('audience').value.trim() || 'General learners';
+        const vocab = document.getElementById('vocab').value.trim() || 'Relevant vocabulary';
+        const grammar = document.getElementById('grammar').value.trim() || 'Relevant grammar';
+
+        const systemPersona = `You are an expert ${selectedLanguage} language methodologist and curriculum designer. You specialise in Communicative Language Teaching (CLT) and Task-Based Learning (TBL). Create practical, engaging, real-world lesson plans.`;
+
+        const paramsBlock = `🎯 LESSON PARAMETERS:
+- Lesson Language: ${selectedLanguage}
+- AI Tool: ${aiTool}
+- CEFR Level: ${level}
+- Duration: ${duration}
+- Class Format: ${classSize}
+- Topic: ${topic}
+- Student Audience: ${audience}
+- Target Vocabulary: ${vocab}
+- Target Grammar: ${grammar}`;
+
+        const qualityBlock = `⚙️ QUALITY STANDARDS:
+- Timing must sum to exactly ${duration}.
+- Every task must contain EXACTLY 6–8 items/questions/points.
+- Language must be calibrated to ${level}.
+- ALL student-facing materials (texts, tasks, exercises) MUST be written in ${selectedLanguage}.
+- Instructions for the teacher can be in English.
+- No meta-commentary, output only the plan.`;
+
+        let taskStructure = '';
+        if (selectedLessonType === 'writing') {
+            taskStructure = `📋 STRUCTURE: Stage 1: Lead-in (6-8 questions). Stage 2: Prep (6-8 vocab items). Stage 3: Model Text (300 words in ${selectedLanguage}) + 6-8 features analysis. Stage 4: Writing Task (6-8 bullet points). Stage 5: Checklist (6-8 criteria).`;
+        } else if (selectedLessonType === 'speaking') {
+            taskStructure = `📋 STRUCTURE: Stage 1: Icebreaker (6-8 questions). Stage 2: Input (6-8 phrases in ${selectedLanguage}). Stage 3: Controlled Practice (6-8 prompts). Stage 4: Roleplay/Debate task with detailed cards. Stage 5: Correction (6-8 language upgrade examples).`;
+        } else {
+            taskStructure = `📋 STRUCTURE: Stage 1: Lead-in (6-8 questions) + Vocab (6-8 words). Stage 2: Reading Text (400 words in ${selectedLanguage}). Stage 3: Gist task (6-8 questions). Stage 4: Detailed Comprehension (6-8 questions). Stage 5: Analysis (6-8 CCQs). Stage 6: Follow-up (6-8 reaction prompts).`;
+        }
+
+        const prompt = `${systemPersona}\n\n${paramsBlock}\n\n${qualityBlock}\n\n${taskStructure}`;
+        
+        document.getElementById('finalPrompt').textContent = prompt;
+        document.getElementById('resultMeta').innerHTML = `
+            <div class="meta-badge">Language: <span>${selectedLanguage}</span></div>
+            <div class="meta-badge">Skill: <span>${selectedLessonType}</span></div>
+            <div class="meta-badge">Level: <span>${level}</span></div>
+        `;
+        
+        document.getElementById('result-container').style.display = 'block';
+        document.getElementById('progressBar').style.width = '100%';
+        document.getElementById('stepNum2').classList.add('done');
+        document.getElementById('stepNum2').textContent = '✓';
+        document.getElementById('result-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyPrompt() {
+        const text = document.getElementById('finalPrompt').textContent;
+        navigator.clipboard.writeText(text);
+        alert("Скопировано!");
+    }
+
+    document.getElementById('topic').addEventListener('input', function() {
+        this.classList.remove('error');
+        document.getElementById('topicError').style.display = 'none';
+    });
+</script>
+
+</body>
+</html>
